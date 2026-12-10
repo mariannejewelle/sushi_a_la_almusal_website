@@ -16,7 +16,13 @@
                 <span>Savory Sushi</span>
             </a>
 
-            <nav class="main-nav" aria-label="Main navigation">
+            <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-navigation" aria-label="Open navigation menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <nav class="main-nav" id="main-navigation" aria-label="Main navigation">
                 <a href="#home">Home</a>
                 <a href="#story">Our Story</a>
                 <a href="#product">The Product</a>
@@ -254,6 +260,50 @@
             <p class="copyright">&copy; 2026 Savory Sushi à la Almusal. All rights reserved.</p>
         </div>
     </footer>
+
+    <script>
+        const navContainer = document.querySelector(".nav-container");
+        const navToggle = document.querySelector(".nav-toggle");
+        const navLinks = document.querySelectorAll(".main-nav a");
+
+        navToggle.addEventListener("click", () => {
+            const isOpen = navContainer.classList.toggle("menu-open");
+            navToggle.setAttribute("aria-expanded", isOpen);
+            navToggle.setAttribute("aria-label", isOpen ? "Close navigation menu" : "Open navigation menu");
+        });
+
+        navLinks.forEach((link) => {
+            link.addEventListener("click", () => {
+                navContainer.classList.remove("menu-open");
+                navToggle.setAttribute("aria-expanded", "false");
+                navToggle.setAttribute("aria-label", "Open navigation menu");
+            });
+        });
+
+        const navSections = [...navLinks]
+            .map((link) => document.querySelector(link.getAttribute("href")))
+            .filter(Boolean);
+
+        const sectionObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) {
+                    return;
+                }
+
+                const activeLink = document.querySelector(`.main-nav a[href="#${entry.target.id}"]`);
+                navLinks.forEach((link) => {
+                    link.classList.toggle("active", link === activeLink);
+                    if (link === activeLink) {
+                        link.setAttribute("aria-current", "location");
+                    } else {
+                        link.removeAttribute("aria-current");
+                    }
+                });
+            });
+        }, { rootMargin: "-25% 0px -65% 0px" });
+
+        navSections.forEach((section) => sectionObserver.observe(section));
+    </script>
 
 </body>
 </html>
